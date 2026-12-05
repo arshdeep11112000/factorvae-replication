@@ -17,9 +17,14 @@ replication differences, not a completed reproduction of the paper's five-seed
 experiments. Our selected scope is three seeds total (42, 0, 1), covering
 FactorVAE prediction results only. See [REPLICATION_STATUS.md](REPLICATION_STATUS.md).
 
+## Detailed project handoff
+
+- [SUMMARY.md](SUMMARY.md): project history, scope, data, architecture, results, and limitations.
+- [CODEX.md](CODEX.md): operational handoff, live-state checks, file map, commands, and continuation rules.
+
 ## Run on Mac or CUDA/Colab
 
-Use Python 3.11 for the local setup. On this Intel Mac, the existing
+Use Python 3.11 for the local setup. The existing
 Python 3.11 / PyTorch 2.2.2 combination works; the default Python 3.13
 environment could not resolve a compatible PyTorch wheel. On Mac:
 
@@ -43,8 +48,9 @@ Choose a GPU runtime for CUDA. `auto` selects CUDA, then Apple MPS, then CPU.
 Use `--device cpu` to explicitly run on CPU. The smoke script performs five
 synthetic optimization steps; it is not a real-data training pipeline.
 The prepared local `.venv311` environment reuses the installed PyTorch;
-run `.venv311/bin/python -m pytest -q` there. CUDA and MPS require compatible
-hardware and have not been validated on this Intel CPU host.
+run `.venv311/bin/python -m pytest -q` there. The full seed-42 run recorded MPS training, with evaluation verified on CPU.
+Host checks also confirmed MPS availability, although sandbox checks reported
+it unavailable. CUDA execution remains unverified.
 
 ## Model interface
 
@@ -74,8 +80,7 @@ portfolio scenarios.
 Each daily cross-section can contain a different number of stocks. Missing
 labels are excluded from posterior portfolio weights and NLL, while every
 eligible stock remains in the prior. Do not mini-batch along the stock axis:
-that changes portfolio pooling and market attention. All-missing training days
-raise an error and should be skipped by a future trainer.
+that changes portfolio pooling and market attention. The model rejects all-missing training days, and the trainer skips them.
 
 ## Replication choices and remaining work
 

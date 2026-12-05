@@ -8,7 +8,8 @@ handoff archive.
 
 The complete feature cache is available at `data/features20`: 4,204 stocks,
 2,776 calendar sessions, and 20 features. The splits contain 1,942 training,
-241 validation, and 487 test forecast days. All 14 tests passed on CPU.
+241 validation, and 487 test forecast days. The original 14 model/pipeline tests passed on CPU; the later suite, including
+seed aggregation, passed all 16 tests.
 
 `runs/pilot` contains a two-epoch pilot on the first 20 training days and
 10 validation days. Epoch-mean training loss fell from 0.6830 to 0.4450.
@@ -63,8 +64,9 @@ python -m factorvae.train --output runs/full_seed42 --epochs 30 --patience 5 --d
 python -m factorvae.evaluate --checkpoint runs/full_seed42/best.pt --output runs/full_seed42_test --split test --device auto
 ```
 
-Use `--device cuda` on Colab or an NVIDIA machine, `--device mps` on a compatible
-Apple Silicon machine, or `--device cpu` on this Intel Mac. Defaults are Adam
+Use `--device cuda` on a compatible NVIDIA runtime, `--device mps` when
+PyTorch reports MPS available on the host, or `--device cpu` for CPU execution.
+This project has a completed MPS training run and CPU evaluation. Defaults are Adam
 at 0.0002, gradient norm clipping at 1, H=64, K=10, M=20, KL weight 1, and seed
 42. These training settings are starting choices, not recovered author
 hyperparameters. A batch is one complete forecast-day cross-section. Days
