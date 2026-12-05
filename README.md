@@ -11,6 +11,12 @@ trained checkpoints are not distributed. To run the data pipeline, provide
 `factorvae_data_handoff.zip` as described in [TRAINING.md](TRAINING.md).
 The synthetic smoke check and tests run without that archive.
 
+One full seed-42 run has been evaluated over all 487 test days: Rank IC
+0.044407 and Rank ICIR 0.575757. This is a single-run result with documented
+replication differences, not a completed reproduction of the paper's five-seed
+experiments. Our selected scope is three seeds total (42, 0, 1), covering
+FactorVAE prediction results only. See [REPLICATION_STATUS.md](REPLICATION_STATUS.md).
+
 ## Run on Mac or CUDA/Colab
 
 Use Python 3.11 for the local setup. On this Intel Mac, the existing

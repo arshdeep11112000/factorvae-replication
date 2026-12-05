@@ -15,8 +15,15 @@ The complete feature cache is available at `data/features20`: 4,204 stocks,
 The selected checkpoint is epoch 1, with validation Rank IC -0.00875 and
 ICIR -0.12389. Reloading it reproduced the same metrics;
 `runs/pilot_validation` contains its predictions and scoring outputs.
-These limited results validate execution only. Full training and test
-evaluation have not been run; CUDA/MPS execution is still unverified.
+These limited results validate execution only.
+
+A subsequent full seed-42 run is available in `runs/full_seed42`. It completed
+16 epochs on the recorded MPS device, selecting epoch 11 by validation Rank IC.
+Full test evaluation and independent metric checks are now complete: test
+Rank IC is 0.044407 and ICIR is 0.575757 across 487 days. Reloaded CPU validation
+agrees with the recorded selection metric to within 1e-5. CUDA remains
+unverified. See [REPLICATION_STATUS.md](REPLICATION_STATUS.md) for the results,
+paper comparison, data differences, and remaining experiments.
 
 The commands below run from the project directory. On this Mac use
 `.venv311/bin/python` in place of `python`. On Colab, upload the source and
@@ -132,3 +139,56 @@ fitting. Test predictions still use the full eligible cross-section; only
 scoring is restricted to the cohort. Supported cohort sizes are 50, 100, and
 200 from the supplied fixed draw; repeated random draws and five-seed paper
 comparisons remain future work. Backtesting is not implemented here.
+
+## Two additional seeds: three total
+
+The selected scope is a partial replication of FactorVAE prediction results
+using seeds 42, 0, and 1. The paper reports five seeds; our smaller study will
+report three and will not claim to reproduce its five-seed variability.
+Baselines, ablations, unseen-stock experiments and backtesting are outside
+this reduced scope.
+
+The earlier four-seed queue was stopped before completing its first epoch.
+Its files remain under `runs/remaining_seeds`, and interrupted seed 0 is
+preserved under `runs/interrupted`. No old queue needs to be restarted.
+
+In two terminal tabs, change to the project directory and run one command
+per tab:
+
+```sh
+caffeinate -i .venv311/bin/python scripts/run_seed_terminal.py 0
+caffeinate -i .venv311/bin/python scripts/run_seed_terminal.py 1
+```
+
+Each command verifies the reference source/cache hashes, trains with the same
+settings as seed 42, and evaluates on CPU. Both processes share the MPS GPU;
+concurrent runs are not guaranteed to be faster. Keep the Mac powered with
+the lid open. Existing output directories are rejected; there is no mid-run
+resume support. Ctrl+C interrupts the run in that terminal.
+
+If sequential execution is preferred instead, use:
+
+```sh
+.venv311/bin/python scripts/run_remaining_seeds.py --dry-run
+caffeinate -i .venv311/bin/python scripts/run_remaining_seeds.py
+```
+
+Do not launch the sequential queue and terminal runs together. Its new status
+folder is `runs/remaining_two_seeds`. Both wrappers need the local seed-42
+config and feature cache, which are not included in a fresh public clone.
+
+After both terminal runs finish, aggregate all three results:
+
+```sh
+.venv311/bin/python scripts/run_remaining_seeds.py --aggregate-only
+```
+
+The output is `reports/three_seed_results.json`, containing each seed's
+metrics, the mean, and both population and sample standard deviations.
+Aggregation rejects missing or inconsistent results and existing reports.
+The sequential wrapper runs this aggregation automatically.
+
+Based on the previous run's roughly 14-minute later epochs, two sequential
+16-epoch runs would take about 7.5 hours; two 30-epoch runs about 14 hours,
+plus startup and evaluation. Concurrent runtime must be measured rather
+than inferred by dividing those estimates by two.
